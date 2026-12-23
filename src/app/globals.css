@@ -1,0 +1,131 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/*
+ * Design tokens ชั่วคราว
+ * [TODO: โลโก้ สี และฟอนต์ของแบรนด์ (brand guideline)] — แก้ค่าที่นี่ที่เดียว
+ */
+@theme {
+  --font-sans: var(--font-plex), "IBM Plex Sans Thai", system-ui, sans-serif;
+  /* ทางการ สว่าง: พื้นขาวสลับฟ้าอ่อน สีหลักกรมท่า */
+  --color-bg: #ffffff;
+  --color-surface: #eef4f9;
+  --color-card: #ffffff;
+  --color-card-hover: #f5f9fc;
+  --color-line: #c9d6e3;
+  --color-line-strong: #6b7f95; /* ≥ 3:1 กับทุกพื้นหลัง ใช้กับขอบปุ่มและช่องกรอก */
+  --color-heading: #0e2e52;
+  --color-ink: #24344a;
+  --color-muted: #4d5f75;
+  --color-brand: #14406f;
+  --color-brand-dark: #0e2e52;
+  --color-brand-soft: #e1ebf5;
+  --color-accent: #1b5e9b;
+  --color-footer: #0e2e52;
+  --color-footer-ink: #dbe7f2;
+  --color-todo: #fff3cd;
+  --color-todo-ink: #664d03;
+  /* มุมเกือบเหลี่ยมทั้งเว็บ */
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+}
+
+html { scroll-padding-top: 152px; color-scheme: light; }
+body { @apply bg-bg text-ink font-sans antialiased; }
+
+h1, h2, h3 { text-wrap: balance; }
+
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+
+/* สีของเนื้อหาจาก MDX */
+.prose {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: var(--color-heading);
+  --tw-prose-bold: var(--color-heading);
+  --tw-prose-links: var(--color-accent);
+}
+
+/* พื้นกรมท่า: กรอบโฟกัสต้องเป็นสีอ่อนจึงจะเห็น */
+.on-dark :focus-visible { outline-color: #ffffff; }
+
+/* ข้อมูลที่ยังขาด แสดงให้เห็นชัดบนหน้าเว็บ */
+.todo { @apply rounded bg-todo px-1.5 py-0.5 text-todo-ink; }
+
+@utility btn { @apply inline-flex min-h-11 items-center justify-center rounded-lg px-5 py-2.5 font-semibold transition-colors; }
+@utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+@utility btn-ghost { @apply btn border border-brand bg-card text-brand hover:border-accent hover:bg-surface; }
+@utility card { @apply rounded-2xl border border-line bg-card; }
+@utility grid-bg { @apply bg-surface; }
+@utility container-x { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* แถวที่คลิกแล้วขยาย (<details>): เลื่อนเปิดปิดนุ่มๆ ในเบราว์เซอร์ที่รองรับ */
+.accordion { interpolate-size: allow-keywords; }
+.accordion > summary { list-style: none; }
+.accordion > summary:focus-visible { outline-offset: -3px; }
+.accordion > summary::-webkit-details-marker { display: none; }
+.accordion::details-content { height: 0; overflow: clip; transition: height 0.25s ease-out, content-visibility 0.25s allow-discrete; }
+.accordion[open]::details-content { height: auto; }
+
+/* จุดแสงวิ่งตามเส้นเชื่อม Promes → Tree(3) ในโครงสร้างกลุ่มบริษัท */
+.group-flow { animation: group-flow 3.5s ease-in-out infinite; }
+@keyframes group-flow {
+  0% { top: 0; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: calc(100% - 0.5rem); opacity: 0; }
+}
+
+/*
+ * สีในแถบขั้นตอนการทำงาน: ค่อยๆ ไล่จากอ่อน (ขั้น 1) ไปเข้ม (ขั้น 5) หนึ่งรอบแล้วค้างไว้
+ * StepFlow.tsx ใส่ data-flow: wait = ยังไม่เห็นบนจอ (พื้นขาว), play = เลื่อนมาเจอแล้ว
+ * จอคอมไล่จากซ้ายไปขวา มือถือไล่จากบนลงล่าง / ตั้งค่าลดการเคลื่อนไหว = แสดงสีครบนิ่งๆ
+ */
+.step-flow-color {
+  --hidden: 0 100%;
+  mask: linear-gradient(180deg, #000 45.5%, transparent 54.5%) 0 0 / 100% 220% no-repeat;
+}
+@media (width >= 48rem) {
+  .step-flow-color {
+    --hidden: 100% 0;
+    mask-image: linear-gradient(90deg, #000 45.5%, transparent 54.5%);
+    mask-size: 220% 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .step-flow[data-flow="wait"] .step-flow-color { mask-position: var(--hidden); }
+  .step-flow[data-flow="wait"] li { color: var(--color-heading); }
+  .step-flow[data-flow="play"] .step-flow-color { animation: step-flow 3.6s linear; }
+  /* ตัวหนังสือช่องสีเข้มเปลี่ยนเป็นขาวตอนที่สีมาถึงพอดี จึงอ่านได้ตลอด */
+  .step-flow[data-flow="play"] .step-text-3 { animation: step-text 1.76s step-end; }
+  .step-flow[data-flow="play"] .step-text-4 { animation: step-text 2.26s step-end; }
+  .step-flow[data-flow="play"] .step-text-5 { animation: step-text 2.77s step-end; }
+}
+@keyframes step-flow { from { mask-position: var(--hidden); } to { mask-position: 0 0; } }
+@keyframes step-text { from, to { color: var(--color-heading); } }
+
+/*
+ * หัวเว็บ 2 แถบ: โปรไฟล์ (4rem) และเมนู (4rem, จอคอม 4.5rem) ล็อกไว้บนจอทั้งคู่
+ * เลื่อนลง: โปรไฟล์เลื่อนขึ้นไปซ่อน เมนูขึ้นมาแทน / เลื่อนขึ้น: โปรไฟล์กลับมาอยู่เหนือเมนู
+ */
+.profile-bar { position: sticky; top: 0; z-index: 41; transition: transform 0.25s ease-out; }
+.menu-bar { position: sticky; top: 4rem; z-index: 40; transition: top 0.25s ease-out; }
+html[data-profile="hidden"]:not(:has(.profile-bar :focus-visible)) {
+  .profile-bar { transform: translateY(-101%); }
+  .menu-bar { top: 0; }
+}
+
+/* กด "ตั้งค่าคุกกี้" แล้ว banner เด้งขึ้นและขอบสว่างชั่วครู่ ให้รู้ว่าปุ่มทำงาน */
+.cookie-pulse { animation: cookie-pulse 0.9s ease-out; }
+@keyframes cookie-pulse {
+  0% { transform: translateY(calc(100% + 1rem)); }
+  35% { transform: translateY(0); border-top-color: var(--color-accent); box-shadow: 0 -8px 40px -8px var(--color-accent); }
+  100% { }
+}
+@media (prefers-reduced-motion: reduce) { .cookie-pulse { animation: none; } }
